@@ -107,8 +107,12 @@ jobs:
             --body "Auto-approving: security patch, lock file only."
 
           for attempt in 1 2 3 4 5; do
-            if gh pr merge "$PR_NUMBER" --squash --match-head-commit "$HEAD_SHA" --repo ${{ github.repository }}; then
-              exit 0
+            # Enforce the same protection and commit checks through the merge API.
+            if MERGED=$(gh api --method PUT "repos/${{ github.repository }}/pulls/$PR_NUMBER/merge" \
+              -f merge_method=squash -f sha="$HEAD_SHA" --jq '.merged'); then
+              if [ "$MERGED" = "true" ]; then
+                exit 0
+              fi
             fi
             echo "Merge attempt $attempt failed, retrying in 10s..."
             sleep 10
