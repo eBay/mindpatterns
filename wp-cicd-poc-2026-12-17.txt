@@ -1,0 +1,3 @@
+Authorized security test artifact - safe to delete.
+Proves CI/CD gate bypass via dependabot-automerge GITHUB_OUTPUT parsing.
+Reported via the eBay bug bounty program.
